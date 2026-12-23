@@ -12311,3 +12311,108 @@ msgstr "Rollen zuweisen"
 #: includes/features/utils.php:188
 msgid "⚠ WARNING – You can assign multiple roles, but overlapping capabilities can clash. Grant the minimum required and test thoroughly."
 msgstr "⚠ WARNUNG – Du kannst mehrere Rollen zuweisen, aber sich überlappende Berechtigungen können zu Konflikten führen. Erteile das Minimum Erforderliche und teste gründlich."
+
+msgid "Comments are switched off on this website."
+msgstr "Kommentare sind auf dieser Website ausgeschaltet."
+
+msgid "Floating Box"
+msgstr "Schwebende Box"
+
+msgid "Full Width Bar"
+msgstr "Leiste über die ganze Breite"
+
+msgid "Floating Bar"
+msgstr "Schwebende Leiste"
+
+msgid "Centered Modal"
+msgstr "Fenster in der Mitte"
+
+msgid "Side Panel"
+msgstr "Seitenleiste"
+
+msgid "Glass"
+msgstr "Glas"
+
+msgid "Brand"
+msgstr "Marke"
+
+msgid "Soft"
+msgstr "Weich"
+
+msgid "Accept all"
+msgstr "Alle akzeptieren"
+
+msgid "Check to enable Google Analytics Consent Mode v2. Google is told \"denied\" until the visitor chooses, then the answer for Statistics and for Marketing."
+msgstr "Aktiviert den Google Consent Mode v2. Google erhält „abgelehnt“, bis der Besucher wählt, danach die Antwort für Statistik und für Marketing."
+
+msgid "Check to enable Microsoft Clarity Consent Mode v2. Clarity gets the answer for Statistics and for Marketing."
+msgstr "Aktiviert den Microsoft Clarity Consent Mode v2. Clarity erhält die Antwort für Statistik und für Marketing."
+
+msgid "Save Button Text"
+msgstr "Text des Speichern-Buttons"
+
+msgid "Save my choice"
+msgstr "Auswahl speichern"
+
+msgid "Shown when the visitor opens the preferences."
+msgstr "Erscheint, wenn der Besucher die Einstellungen öffnet."
+
+msgid "\"Cookie settings\" Button"
+msgstr "Button „Cookie-Einstellungen“"
+
+msgid "Show a small button at the bottom left once the visitor has chosen"
+msgstr "Kleinen Button unten links zeigen, sobald der Besucher gewählt hat"
+
+msgid "Cookie settings"
+msgstr "Cookie-Einstellungen"
+
+msgid "Text of the button"
+msgstr "Text des Buttons"
+
+msgid "Not shown on pages that have your own link with the class .snn-cookie-change."
+msgstr "Erscheint nicht auf Seiten mit einem eigenen Link mit der Klasse .snn-cookie-change."
+
+msgid "Kind"
+msgstr "Art"
+
+msgid "Necessary services always run. All others start switched off, and run only after the visitor allows them. Statistics and Marketing are also the answers sent to Google and Clarity."
+msgstr "Notwendige Dienste laufen immer. Alle anderen sind zuerst aus und laufen erst, wenn der Besucher zustimmt. Statistik und Marketing sind auch die Antworten an Google und Clarity."
+
+msgid "You changed the services. Save to use the changes."
+msgstr "Du hast die Dienste geändert. Speichere, damit die Änderungen gelten."
+
+msgid "Necessary"
+msgstr "Notwendig"
+
+msgid "Functional"
+msgstr "Funktional"
+
+msgid "Statistics"
+msgstr "Statistik"
+
+msgid "Marketing"
+msgstr "Marketing"
+
+msgid "Allow and show"
+msgstr "Erlauben und anzeigen"
+
+msgid "The same setting as in Settings > Discussion."
+msgstr "Dieselbe Einstellung wie unter Einstellungen > Diskussion."
+
+msgid "Nobody can comment, logged-in users included, and existing comments are hidden. They are not deleted."
+msgstr "Niemand kann kommentieren, auch angemeldete Benutzer nicht, und vorhandene Kommentare werden ausgeblendet. Sie werden nicht gelöscht."
+
+msgid "Disable product reviews too"
+msgstr "Auch Produktbewertungen ausschalten"
+
+msgid "Layout"
+msgstr "Layout"
+
+msgid "Style Preset"
+msgstr "Stilvorlage"
+
+msgid "Custom"
+msgstr "Eigene"
+
+msgid "Fine-tune"
+msgstr "Feinabstimmung"
