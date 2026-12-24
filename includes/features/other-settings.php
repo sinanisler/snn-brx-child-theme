@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__ . '/comments-off.php';
+
+
 // Add the Other Settings submenu page.
 function snn_add_other_settings_submenu() {
     add_submenu_page(
@@ -169,6 +172,7 @@ function snn_sanitize_other_settings($input) {
     $sanitized['move_bricks_menu'] = isset($input['move_bricks_menu']) && $input['move_bricks_menu'] ? 1 : 0;
     $sanitized['disable_comments'] = isset($input['disable_comments']) && $input['disable_comments'] ? 1 : 0;
     $sanitized['disable_comments_completely'] = isset($input['disable_comments_completely']) && $input['disable_comments_completely'] ? 1 : 0;
+    $sanitized['disable_product_reviews'] = empty($input['disable_product_reviews']) ? 0 : 1;
     $sanitized['enable_thumbnail_column'] = isset($input['enable_thumbnail_column']) && $input['enable_thumbnail_column'] ? 1 : 0;
     $sanitized['enable_admin_bar_toggle'] = isset($input['enable_admin_bar_toggle']) && $input['enable_admin_bar_toggle'] ? 1 : 0;
     $sanitized['disable_admin_bar_roles'] = isset($input['disable_admin_bar_roles']) && is_array($input['disable_admin_bar_roles']) ? array_map('sanitize_text_field', $input['disable_admin_bar_roles']) : array();
@@ -186,12 +190,9 @@ function snn_sanitize_other_settings($input) {
         $sanitized['dashboard_custom_metabox_content'] = '';
     }
 
-    // Update comment_registration option only when this setting is saved
-    // Enable if either setting requires it
-    if ($sanitized['disable_comments'] || $sanitized['disable_comments_completely']) {
-        update_option('comment_registration', 1);
-    } else {
-        update_option('comment_registration', 0);
+    // "Require login" is WordPress's own setting: written only when this page is saved, and only what its box says.
+    if ('snn_other_settings_group' === ($_POST['option_page'] ?? '')) {
+        update_option('comment_registration', $sanitized['disable_comments']);
     }
 
     return $sanitized;
@@ -219,29 +220,31 @@ function snn_move_bricks_menu_callback() {
 }
 
 function snn_disable_comments_callback() {
-    $options = get_option('snn_other_settings');
     ?>
     <label>
-        <input type="checkbox" name="snn_other_settings[disable_comments]" value="1" <?php checked(1, isset($options['disable_comments']) ? $options['disable_comments'] : 0); ?>>
+        <input type="checkbox" name="snn_other_settings[disable_comments]" value="1" <?php checked(1, (int) get_option('comment_registration')); ?>>
         <?php _e('Require users to be registered and logged in to comment', 'snn'); ?>
     </label>
-    <p>
-        <?php _e('Enabling this setting will allow only logged-in users to comment. Guest/public commenting will be disabled.', 'snn'); ?>
-    </p>
+    <p class="description"><?php _e('The same setting as in Settings > Discussion.', 'snn'); ?></p>
     <?php
 }
 
 function snn_disable_comments_completely_callback() {
-    $options = get_option('snn_other_settings');
+    $options = (array) get_option('snn_other_settings');
     ?>
     <label>
-        <input type="checkbox" name="snn_other_settings[disable_comments_completely]" value="1" <?php checked(1, isset($options['disable_comments_completely']) ? $options['disable_comments_completely'] : 0); ?>>
+        <input type="checkbox" name="snn_other_settings[disable_comments_completely]" value="1" <?php checked(!empty($options['disable_comments_completely'])); ?>>
         <?php _e('Disable all comments site-wide', 'snn'); ?>
     </label>
+    <p class="description"><?php _e('Nobody can comment, logged-in users included, and existing comments are hidden. They are not deleted.', 'snn'); ?></p>
+    <?php if (class_exists('WooCommerce') || !empty($options['disable_product_reviews'])) : ?>
     <p>
-        <?php _e('Enabling this setting will completely disable all comments on the site. No one will be able to comment, even logged-in users.', 'snn'); ?>
+        <label>
+            <input type="checkbox" name="snn_other_settings[disable_product_reviews]" value="1" <?php checked(!empty($options['disable_product_reviews'])); ?>>
+            <?php _e('Disable product reviews too', 'snn'); ?>
+        </label>
     </p>
-    <?php
+    <?php endif;
 }
 
 function snn_enable_thumbnail_column_callback() {
@@ -406,20 +409,6 @@ function snn_custom_menu_order($menu_ord) {
 }
 add_filter('menu_order', 'snn_custom_menu_order');
 add_filter('custom_menu_order', '__return_true');
-
-function snn_hide_comments_section() {
-    $options = get_option('snn_other_settings');
-    
-    // Completely disable comments if the complete disable option is checked
-    if (isset($options['disable_comments_completely']) && $options['disable_comments_completely']) {
-        echo '<style>#menu-comments { display: none !important; }</style>';
-        add_filter('comments_open', '__return_false', 20, 2);
-        add_filter('pings_open', '__return_false', 20, 2);
-    }
-    // Note: The 'disable_comments' setting (require login) is handled by WordPress
-    // via the comment_registration option set in the sanitize function
-}
-add_action('admin_head', 'snn_hide_comments_section');
 
 function snn_add_thumbnail_column() {
     $options = get_option('snn_other_settings');
