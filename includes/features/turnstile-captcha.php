@@ -32,6 +32,15 @@ function snn_turnstile_is_proven() {
     return snn_turnstile_is_configured() && get_option( 'snn_turnstile_ok' ) === snn_turnstile_pair();
 }
 
+/**
+ * Whether this login comes from a form that shows Turnstile: wp-login.php (also with an own address, and
+ * wp_login_form()) and the WooCommerce login. Login forms of snippets, of other plugins and XML-RPC never showed it
+ * and always worked without it, so they are not refused.
+ */
+function snn_turnstile_was_shown() {
+    return did_action( 'login_init' ) || isset( $_POST['woocommerce-login-nonce'] );
+}
+
 /** Whether Cloudflare could not be asked in this request (network error, or it refused the secret key). */
 function snn_turnstile_unreachable( $set = null ) {
     static $unreachable = false;

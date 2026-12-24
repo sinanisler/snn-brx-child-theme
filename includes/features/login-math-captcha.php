@@ -225,8 +225,7 @@ function snn_validate_math_captcha( $result, $username, $password ) {
     $options     = get_option( 'snn_security_options' );
     $captcha_type = $options['captcha_type'] ?? 'none';
 
-    // XML-RPC (mobile app, Jetpack) shows no form, so Turnstile has nothing to check there.
-    if ( $captcha_type === 'math' || ( $captcha_type === 'turnstile' && '' !== (string) $username && ! ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) ) ) {
+    if ( $captcha_type === 'math' || ( $captcha_type === 'turnstile' && '' !== (string) $username && snn_turnstile_was_shown() ) ) {
         // Only validate captcha during actual form submissions (POST requests)
         if ( $_SERVER['REQUEST_METHOD'] === 'POST' ) {
             $current_action = isset( $_REQUEST['action'] ) ? $_REQUEST['action'] : '';
