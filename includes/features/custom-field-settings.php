@@ -3001,7 +3001,7 @@ function snn_options_page_form_handler($group_name_display, $fields_for_page, $g
     if (isset($_POST['snn_options_page_nonce_' . $group_slug_sanitized]) && 
         wp_verify_nonce($_POST['snn_options_page_nonce_' . $group_slug_sanitized], 'snn_save_options_for_' . $group_slug_sanitized)) {
         
-        $posted_options_data = $_POST['snn_page_options'] ?? [];
+        $posted_options_data = wp_unslash($_POST['snn_page_options'] ?? []); // update_option() stores what it gets: without this, every save added a backslash before quotes.
 
         foreach ($fields_for_page as $field_config) {
             if ($field_config['type'] === 'note') {

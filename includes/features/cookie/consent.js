@@ -28,13 +28,16 @@
 		var out = {};
 		try { out = JSON.parse(decodeURIComponent(cookie(NAME))).c || {}; } catch (e) {
 			// The banner before December 2026: only "Deny" can be trusted, a "yes" was stored by position.
-			if (cookie('snn_cookie_accepted') === 'false') { asked.forEach(function (k) { out[k] = 0; }); save(out); }
+			if (cookie('snn_cookie_accepted') === 'false') { asked.forEach(function (k) { out[k] = 0; }); save(out); } else if (cookie('snn_cookie_accepted')) { write('snn_cookie_accepted', '', 0, '/'); }
 		}
-		['snn_cookie_accepted', 'snn_cookie_services'].forEach(function (n) { if (cookie(n)) { write(n, '', 0, '/'); } });
+		if (cookie('snn_cookie_services')) { write('snn_cookie_services', '', 0, '/'); }
 		return out;
 	}
 	function save(map) {
 		write(NAME, encodeURIComponent(JSON.stringify({ v: 1, t: Math.round(Date.now() / 1000), c: map })), 365, C.path);
+		// The cookie of the first version, for snippets that read it: true, false or custom. This file only uses it once, above.
+		var yes = asked.filter(function (k) { return map[k] === 1; }).length;
+		write('snn_cookie_accepted', yes === asked.length ? 'true' : (yes ? 'custom' : 'false'), 365, '/');
 	}
 	function allowed(key) { return choice[key] === 1; }
 	function complete() { return asked.every(function (k) { return k in choice; }); }
