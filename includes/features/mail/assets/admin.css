@@ -1,0 +1,146 @@
+/* SNN Mail: what the shared stylesheet (seo/assets/admin.css) does not have. Flat, no rounded buttons. */
+.snn-mail { max-width: 1080px; }
+.snn-mail .wp-header-end { display: none; }
+.snn-mail .button { border-radius: 0; }
+.snn-mail-tabs a { padding: 10px 14px; font-size: 14px; color: #1e1e1e; text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.snn-mail-tabs a:hover { color: var(--a); }
+.snn-mail-tabs a[aria-current] { border-bottom-color: var(--a); color: var(--a); font-weight: 600; }
+
+/* Does it work? */
+.snn-mail-health { display: flex; gap: 10px; align-items: baseline; margin: 0 0 14px; padding: 12px 16px; background: #fff; border: 1px solid var(--line); font-size: 14px; }
+.snn-mail-health i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #8c8f94; }
+.snn-mail-health.is-good i { background: #00a32a; }
+.snn-mail-health.is-bad i { background: #d63638; }
+.snn-mail-health.is-look i { background: #dba617; }
+
+/* Providers */
+.snn-mail-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.snn-mail-tile { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 11px 13px; border: 1px solid #c3c4c7; background: #fff; cursor: pointer; color: inherit; font: inherit; line-height: 1.4; min-width: 0; }
+.snn-mail-tile b { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.snn-mail-tile span { color: var(--soft); font-size: 12px; }
+.snn-mail-tile:hover { border-color: var(--a); }
+.snn-mail-tile[aria-pressed="true"] { border-color: var(--a); box-shadow: inset 0 0 0 1px var(--a); }
+.snn-mail-tiles + .snn-seo-switch { margin-top: 16px; padding-top: 16px; border-top: 1px solid #f0f0f1; }
+
+.snn-mail-form { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; }
+.snn-mail-guide { border-left: 1px solid var(--line); padding-left: 24px; }
+.snn-mail-guide h3 { margin: 0 0 8px; font-size: 13px; }
+.snn-mail-guide ol { margin: 0 0 12px 18px; }
+.snn-mail-guide li { margin-bottom: 8px; }
+.snn-mail-guide p { margin: 0 0 10px; }
+.snn-mail .snn-seo-field :is(input, select) { width: 100%; max-width: none; margin: 0; padding: 6px 10px; border: 1px solid #949494; border-radius: 0; line-height: 1.5; min-height: 36px; }
+.snn-mail-form details .snn-seo-switch:first-of-type { padding-top: 6px; }
+.snn-mail-secret { display: flex; gap: 8px; align-items: center; }
+.snn-mail-secret input { flex: 1; min-width: 0; }
+.snn-mail-secret code { flex: 1; min-width: 0; padding: 7px 10px; background: #f6f7f7; overflow-wrap: anywhere; }
+.snn-mail-secret .button { min-height: 36px; }
+.snn-mail-backup { border-top: 1px solid #f0f0f1; padding-top: 16px; }
+.snn-mail-backup > .snn-seo-field { max-width: 360px; }
+.snn-mail-backup .snn-mail-form { padding: 16px; margin-bottom: 16px; background: #fafafa; border: 1px solid var(--line); }
+
+.snn-mail-test { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.snn-mail-test .snn-seo-field { margin: 0; flex: 1 1 220px; }
+.snn-mail-test .button { min-height: 36px; }
+.snn-mail-result { margin-top: 16px; }
+.snn-mail .snn-seo-message { border-radius: 0; margin-bottom: 14px; }
+.snn-mail .snn-seo-message span { overflow-wrap: anywhere; }
+.snn-mail .snn-seo-message em { display: block; margin-top: 6px; font-style: normal; font-weight: 600; }
+.snn-mail pre { border-radius: 0; }
+
+/* Log */
+.snn-mail-bar .button span { color: var(--soft); font-variant-numeric: tabular-nums; }
+.snn-mail-bar .button.is-on { border-color: var(--a); box-shadow: inset 0 0 0 1px var(--a); background: #fff; color: var(--a); }
+.snn-mail-log { width: 100%; border-collapse: collapse; }
+.snn-mail-log th { text-align: left; font-weight: 600; color: var(--soft); font-size: 12px; padding: 0 12px 8px 0; }
+.snn-mail-log td { padding: 11px 12px 11px 0; border-top: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.snn-mail-log th:first-child { width: 116px; }
+.snn-mail-log th:nth-child(3) { width: 24%; }
+.snn-mail-log th:nth-child(4) { width: 120px; }
+.snn-mail-log th:last-child { width: 1%; }
+.snn-mail-log td:nth-child(5) { padding-right: 0; white-space: nowrap; text-align: right; }
+.snn-mail-log td:nth-child(5) > * { margin-left: 8px; vertical-align: middle; }
+.snn-mail-log .button-link { text-align: left; color: inherit; font-weight: 600; text-decoration: none; }
+.snn-mail-log .button-link:hover { color: var(--a); }
+.snn-mail-log .button-link-delete { color: #b32d2e; font-weight: 400; text-decoration: underline; }
+.snn-mail-log em { display: block; margin-top: 2px; font-style: normal; font-size: 12px; color: var(--soft); white-space: pre-line; }
+.snn-mail-log em.is-hint { color: #1e1e1e; }
+.snn-mail-status { font-weight: 600; }
+.snn-mail-status.is-sent { color: #00701a; }
+.snn-mail-status.is-failed { color: #b32d2e; }
+.snn-mail-status:is(.is-waiting, .is-sending) { color: #8a4b00; }
+.snn-mail-status.is-unknown { color: var(--soft); }
+.snn-mail-detail > td { border-top: 0; padding: 0 0 18px; }
+.snn-mail-open { background: #fafafa; border: 1px solid var(--line); padding: 16px; }
+.snn-mail-open dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 14px; }
+.snn-mail-open dt { color: var(--soft); }
+.snn-mail-open dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.snn-mail-open iframe { width: 100%; height: 420px; border: 1px solid var(--line); background: #fff; display: block; }
+.snn-mail-open pre { background: #fff; }
+.snn-mail-again { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.snn-mail-again input { min-width: 240px; min-height: 32px; border-radius: 0; }
+.snn-mail-again small { flex-basis: 100%; color: var(--soft); }
+.snn-mail-pages { display: flex; justify-content: center; align-items: center; gap: 14px; padding-top: 16px; border-top: 1px solid var(--line); }
+
+/* Domain check */
+.snn-mail-dns { margin: 0 0 16px; }
+.snn-mail-dns li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 14px 0; margin: 0; border-top: 1px solid var(--line); }
+.snn-mail-dns h3 { margin: 0 0 4px; font-size: 14px; }
+.snn-mail-dns p { margin: 0 0 8px; }
+.snn-mail-state.is-good { color: #00701a; }
+.snn-mail-state.is-bad { color: #b32d2e; }
+.snn-mail-state.is-look { color: #8a4b00; }
+.snn-mail-state.is-info { color: var(--soft); }
+
+.snn-mail-add { padding: 12px 14px; border: 1px solid var(--line); background: #fafafa; }
+.snn-mail-add dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 14px; align-items: center; margin: 10px 0 8px; }
+.snn-mail-add dt { color: var(--soft); }
+.snn-mail-add dd { display: flex; gap: 8px; align-items: center; margin: 0; }
+.snn-mail-add dd code { flex: 1; min-width: 0; padding: 6px 9px; background: #fff; border: 1px solid var(--line); overflow-wrap: anywhere; }
+.snn-mail-add small { color: var(--soft); font-size: 12px; }
+
+/* Template */
+.snn-mail-logo { display: block; width: 100%; margin: 0 0 14px; padding: 0; border: 1px solid #c3c4c7; background: #fff; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.snn-mail-logo:hover { border-color: var(--a); }
+.snn-mail-logo img { display: block; width: 100%; height: 130px; object-fit: contain; padding: 10px; background: #f6f7f7; }
+.snn-mail-logo span { display: block; padding: 7px 10px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.snn-mail-template .snn-mail-test { margin-top: 16px; }
+.snn-mail-template { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.snn-mail-template iframe { width: 100%; height: 520px; border: 1px solid var(--line); display: block; }
+.snn-mail-template textarea { width: 100%; }
+.snn-mail-colors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.snn-mail-color { display: flex; align-items: center; gap: 8px; }
+.snn-mail-color input[type="color"] { width: 40px; height: 30px; padding: 2px; border-radius: 0; }
+
+@media (max-width: 960px) {
+	.snn-mail-form, .snn-mail-template { grid-template-columns: minmax(0, 1fr); }
+	.snn-mail-guide { border-left: 0; padding: 16px 0 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 782px) {
+	.snn-mail-tabs { gap: 0; }
+	.snn-mail-tabs a { padding: 12px 8px; }
+	.snn-mail-tiles { grid-template-columns: 1fr 1fr; }
+	.snn-mail .snn-seo-field :is(input, select) { font-size: 16px; min-height: 42px; }
+	.snn-mail-secret .button, .snn-mail-test .button { min-height: 42px; }
+	.snn-mail-test .button { width: 100%; }
+	.snn-mail-bar .is-wide { flex-basis: 100%; order: 1; }
+	.snn-mail-bar > .button:last-child { order: 2; }
+	.snn-mail-log thead { display: none; }
+	.snn-mail-log, .snn-mail-log tbody { display: block; }
+	.snn-mail-log tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+	.snn-mail-log tr:first-child { border-top: 0; padding-top: 0; }
+	.snn-mail-log td, .snn-mail-log td:nth-child(5) { display: block; border: 0; padding: 0; text-align: left; white-space: normal; }
+	.snn-mail-log td:nth-child(4) { grid-column: 2; grid-row: 1; color: var(--soft); text-align: right; }
+	.snn-mail-log td:is(:nth-child(2), :nth-child(3), :nth-child(5)), .snn-mail-log .snn-mail-detail td { grid-column: 1 / -1; }
+	.snn-mail-log td:nth-child(3) { color: var(--soft); }
+	.snn-mail-log td:nth-child(5) { margin-top: 6px; }
+	.snn-mail-log td:nth-child(5) > * { margin: 0 12px 0 0; }
+	.snn-mail-log .snn-mail-detail { border-top: 0; padding-top: 0; }
+	.snn-mail-open { padding: 12px; }
+	.snn-mail-open dl { grid-template-columns: 1fr; gap: 0; }
+	.snn-mail-open dd { margin-bottom: 8px; }
+	.snn-mail-again input { flex: 1 1 100%; min-height: 42px; font-size: 16px; }
+	.snn-mail-dns li { grid-template-columns: 1fr; gap: 4px; }
+	.snn-mail-colors { grid-template-columns: 1fr; }
+	.snn-mail-add dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+	.snn-mail-add dd { margin-bottom: 8px; }
+}

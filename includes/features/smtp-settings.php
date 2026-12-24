@@ -995,6 +995,7 @@ function custom_smtp_settings_page() {
     ?>
     <div class="wrap">
         <h1><?php _e('Mail SMTP Settings', 'snn'); ?></h1>
+        <?php snn_mail_switch_form( 'new' ); ?>
         <form action='options.php' method='post'>
             <?php
             settings_fields('custom_smtp_settings_group');

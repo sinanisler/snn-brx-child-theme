@@ -33,8 +33,14 @@ if ( snn_feature_enabled('snn-media-settings') )         require_once SNN_PATH .
 if ( snn_feature_enabled('snn-404-logs') )               require_once SNN_PATH . 'includes/features/404-logging.php';
 if ( snn_feature_enabled('snn-search-logs') )            require_once SNN_PATH . 'includes/features/search-loggins.php';
 if ( snn_feature_enabled('snn-301-redirects') )          require_once SNN_PATH . 'includes/features/301-redirect.php';
-if ( snn_feature_enabled('snn-smtp-settings') )          require_once SNN_PATH . 'includes/features/smtp-settings.php';
-if ( snn_feature_enabled('snn-mail-logs') )              require_once SNN_PATH . 'includes/features/mail-logging.php';
+// Mail: the old screens, or the new system once somebody has switched to it (SNN Settings > Mail SMTP)
+require_once SNN_PATH . 'includes/features/mail-switch.php';
+if ( snn_mail_is_new() ) {
+    if ( snn_feature_enabled('snn-smtp-settings') || snn_feature_enabled('snn-mail-logs') ) require_once SNN_PATH . 'includes/features/mail/mail.php';
+} else {
+    if ( snn_feature_enabled('snn-smtp-settings') )      require_once SNN_PATH . 'includes/features/smtp-settings.php';
+    if ( snn_feature_enabled('snn-mail-logs') )          require_once SNN_PATH . 'includes/features/mail-logging.php';
+}
 if ( snn_feature_enabled('snn-media-settings') )         require_once SNN_PATH . 'includes/features/media-settings.php';
 if ( snn_feature_enabled('snn-security') )               require_once SNN_PATH . 'includes/features/disable-emojis.php';
 if ( snn_feature_enabled('snn-security') )               require_once SNN_PATH . 'includes/features/disable-gravatar.php';
