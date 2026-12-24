@@ -17,7 +17,7 @@ function snn_add_options_and_fields_tags_to_builder($tags) {
 
     if (is_array($custom_fields)) {
         foreach ($custom_fields as $field) {
-            if (!empty($field['name'])) {
+            if (!empty($field['name']) && ($field['type'] ?? '') !== 'note') {
                 $field_name = $field['name'];
                 $field_label = !empty($field['label']) ? $field['label'] : $field_name;
                 

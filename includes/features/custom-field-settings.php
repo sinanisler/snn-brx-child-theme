@@ -60,7 +60,7 @@ function snn_custom_fields_page_callback() {
                     $choices_sanitized = wp_unslash(sanitize_textarea_field($choices_raw));
 
                     $field_type_for_repeater_check = isset($field_data['type']) ? $field_data['type'] : 'text';
-                    $is_repeater_disabled_type = in_array($field_type_for_repeater_check, ['rich_text', 'basic_rich_text', 'select','checkbox','radio','true_false','url','email','map']);
+                    $is_repeater_disabled_type = in_array($field_type_for_repeater_check, ['rich_text', 'basic_rich_text', 'select','checkbox','radio','true_false','url','email','map', 'note']);
 
                     $new_fields[] = [
                         'group_name'    => sanitize_text_field($field_data['group_name']),
@@ -77,11 +77,15 @@ function snn_custom_fields_page_callback() {
                         'column_width'  => isset($field_data['column_width']) && is_numeric($field_data['column_width']) ? intval($field_data['column_width']) : '',
                         'return_full_url'=> ($field_data['type'] === 'media' && !empty($field_data['return_full_url'])) ? 1 : 0,
                         'date_format'   => ($field_data['type'] === 'date' && !empty($field_data['date_format'])) ? sanitize_text_field($field_data['date_format']) : 'YYYY-MM-DD',
-                    ];
+                    ] + array_filter([ // Only stored when used, so a plain field looks as it always did.
+                        'description'   => isset($field_data['description']) ? wp_kses_post(wp_unslash($field_data['description'])) : '',
+                        'required'      => !empty($field_data['required']) ? 1 : 0,
+                    ]);
                 }
             }
         }
         update_option('snn_custom_fields', $new_fields);
+        snn_options_page_icons_save();
         $custom_fields = $new_fields;
         echo '<div class="updated"><p>' . esc_html__('Custom fields saved successfully.', 'snn') . '</p></div>';
     }
@@ -159,6 +163,7 @@ function snn_custom_fields_page_callback() {
                                     <option value="url"       <?php selected($field_type, 'url'); ?>><?php esc_html_e('URL', 'snn'); ?></option>
                                     <option value="email"     <?php selected($field_type, 'email'); ?>><?php esc_html_e('Email', 'snn'); ?></option>
                                     <option value="map"       <?php selected($field_type, 'map'); ?>><?php esc_html_e('Map', 'snn'); ?></option>
+                                    <option value="note"      <?php selected($field_type, 'note'); ?>><?php esc_html_e('Heading and text (stores nothing)', 'snn'); ?></option>
                                 </select>
                             </div>
                             <div class="field-group field-group-choices" style="<?php echo $show_choices ? '' : 'display:none;'; ?>">
@@ -209,6 +214,15 @@ function snn_custom_fields_page_callback() {
                                        <?php checked(!empty($field['repeater'])); echo $is_repeater_disabled_type ? ' disabled' : ''; ?>
                                        title="<?php echo esc_attr($repeater_title); ?>" />
                             </div>
+                            <div class="field-group">
+                                <label><?php esc_html_e('Required', 'snn'); ?></label>
+                                <input type="checkbox" class="cf-required" name="custom_fields[<?php echo $index; ?>][required]" value="1" <?php checked(!empty($field['required'])); ?>
+                                       title="<?php esc_attr_e('Publishing is only possible when this field is filled in. Drafts can always be saved.', 'snn'); ?>" />
+                            </div>
+                            <div class="field-group">
+                                <label><?php esc_html_e('Description', 'snn'); ?></label>
+                                <textarea class="cf-description" name="custom_fields[<?php echo $index; ?>][description]" rows="2" placeholder="<?php esc_attr_e('Help text below the field', 'snn'); ?>"><?php echo esc_textarea($field['description'] ?? ''); ?></textarea>
+                            </div>
                             <div class="field-group quick-edit-group" style="<?php echo $show_quick_edit ? '' : 'display:none;'; ?>">
                                 <label><?php esc_html_e('Quick Edit', 'snn'); ?></label>
                                 <input type="checkbox" class="quick-edit-checkbox" name="custom_fields[<?php echo $index; ?>][quick_edit]" value="1"
@@ -240,6 +254,7 @@ function snn_custom_fields_page_callback() {
             </div>
             <button type="button" id="add-custom-field-row"><?php esc_html_e('Add New Field', 'snn'); ?></button>
             <br><br>
+            <?php snn_options_page_icons_form($custom_fields); ?>
             <?php submit_button(__('Save Custom Fields', 'snn')); ?>
         </form>
 
@@ -423,6 +438,7 @@ function snn_custom_fields_page_callback() {
                             <option value="url"><?php esc_html_e('URL', 'snn'); ?></option>
                             <option value="email"><?php esc_html_e('Email', 'snn'); ?></option>
                             <option value="map"><?php esc_html_e('Map', 'snn'); ?></option>
+                            <option value="note"><?php esc_html_e('Heading and text (stores nothing)', 'snn'); ?></option>
                         </select>
                     </div>
                     <div class="field-group field-group-choices" style="display:none;">
@@ -442,6 +458,8 @@ function snn_custom_fields_page_callback() {
                     <div class="field-group"><label><?php esc_html_e('Author', 'snn'); ?></label><input type="checkbox" class="author-checkbox" name="custom_fields[${newIndex}][author]" value="1"></div>
                     <div class="field-group"><label><?php esc_html_e('Options Page', 'snn'); ?></label><input type="checkbox" class="options-page-checkbox" name="custom_fields[${newIndex}][options_page]" value="1"></div>
                     <div class="field-group"><label><?php esc_html_e('Repeater', 'snn'); ?></label><input type="checkbox" class="repeater-checkbox" name="custom_fields[${newIndex}][repeater]" value="1"></div>
+                    <div class="field-group"><label><?php esc_html_e('Required', 'snn'); ?></label><input type="checkbox" class="cf-required" name="custom_fields[${newIndex}][required]" value="1"></div>
+                    <div class="field-group"><label><?php esc_html_e('Description', 'snn'); ?></label><textarea class="cf-description" name="custom_fields[${newIndex}][description]" rows="2" placeholder="<?php esc_attr_e('Help text below the field', 'snn'); ?>"></textarea></div>
                     <div class="field-group quick-edit-group"><label><?php esc_html_e('Quick Edit', 'snn'); ?></label><input type="checkbox" class="quick-edit-checkbox" name="custom_fields[${newIndex}][quick_edit]" value="1" title="<?php esc_attr_e('Enable Quick Edit for this field', 'snn'); ?>"></div>
                     <div class="field-group media-return-url-group" style="display:none;"><label><?php esc_html_e('Return Full URL', 'snn'); ?></label><input type="checkbox" class="cf-return-url" name="custom_fields[${newIndex}][return_full_url]" value="1"></div>
                     <div class="field-group date-format-group" style="display:none;"><label><?php esc_html_e('Date Format', 'snn'); ?></label><select class="cf-date-format" name="custom_fields[${newIndex}][date_format]" style="width:140px"><option value="YYYY-MM-DD">YYYY-MM-DD</option><option value="DD-MM-YYYY">DD-MM-YYYY</option><option value="DD.MM.YYYY">DD.MM.YYYY</option><option value="MM.DD.YYYY">MM.DD.YYYY</option></select></div>
@@ -1157,6 +1175,7 @@ function snn_render_metabox_content($post, $metabox) {
         } else {
             snn_render_field_input($field, $field_value, '0', 'meta'); 
         }
+        snn_field_after($field);
 
         echo '</div>';
     }
@@ -1311,6 +1330,10 @@ function snn_render_metabox_content($post, $metabox) {
 function snn_render_field_input($field, $value = '', $index = '0', $context = 'meta') {
     $field_name = $field['name'];
     $field_type = $field['type'];
+    if ($field_type === 'note') {
+        echo '<div class="snn-field-note">' . wp_kses_post(wpautop($field['description'] ?? '')) . '</div>';
+        return;
+    }
     $is_template = ($index === '__index__');
     $disabled_attr = $is_template ? ' disabled' : '';
 
@@ -1984,6 +2007,7 @@ function snn_register_dynamic_taxonomy_fields() {
                                 } else {
                                     snn_render_field_input($field, '', '0', 'meta');
                                 }
+                                snn_field_after($field);
                                 ?>
                             </div>
                         </div>
@@ -2034,6 +2058,7 @@ function snn_register_dynamic_taxonomy_fields() {
                                     } else {
                                         snn_render_field_input($field, $value, '0', 'meta');
                                     }
+                                    snn_field_after($field);
                                     ?>
                                 </div>
                             </td>
@@ -2334,6 +2359,7 @@ function snn_display_author_custom_fields($user) {
                 </th>
                 <td>
                     <?php snn_render_field_input($field, $value, '0', 'meta'); ?>
+                    <?php snn_field_after($field); ?>
                 </td>
             </tr>
             <?php
@@ -2925,7 +2951,7 @@ function snn_register_options_pages() {
             'edit_pages', 
             $menu_slug,
             'snn_render_actual_options_page_callback', 
-            'dashicons-admin-settings', 
+            snn_options_page_icon($group_name), 
             $base_position++ 
         );
         if ($hook) {
@@ -2978,6 +3004,9 @@ function snn_options_page_form_handler($group_name_display, $fields_for_page, $g
         $posted_options_data = $_POST['snn_page_options'] ?? [];
 
         foreach ($fields_for_page as $field_config) {
+            if ($field_config['type'] === 'note') {
+                continue;
+            }
             $field_name = $field_config['name'];
             $option_key = 'snn_opt_' . $field_name; 
 
@@ -3093,6 +3122,7 @@ function snn_options_page_form_handler($group_name_display, $fields_for_page, $g
         } else {
             snn_render_field_input($field, $field_value, '0', 'options_page');
         }
+        snn_field_after($field);
         echo '</div>'; 
     }
     echo '</div>'; 
