@@ -340,7 +340,7 @@ function snn_log_user_activity( $action, $object = '', $object_id = 0, $log_type
 
     // Using a robust separator to avoid parsing issues in the title.
     $log_title = "{$user_info} || {$action}";
-    $log_content = "Object: {$object}\nObject ID: {$object_id}\nIP Address: " . ( $_SERVER['REMOTE_ADDR'] ?? 'N/A' );
+    $log_content = "Object: {$object}\nObject ID: {$object_id}" . ( '' !== snn_ip_for_logs() ? "\nIP Address: " . snn_ip_for_logs() : '' );
 
     // Add user agent for security-related logs
     $security_log_types = array(
@@ -1324,8 +1324,8 @@ add_action( 'updated_option', function( $option_name, $old_value, $value ) {
     }
 
     // Create a detailed log message with old and new values - LOG EVERYTHING ELSE!
-    $old_value_display = snn_format_option_value( $old_value );
-    $new_value_display = snn_format_option_value( $value );
+    $old_value_display = snn_format_option_value( snn_hide_secrets( $old_value, $option_name ) );
+    $new_value_display = snn_format_option_value( snn_hide_secrets( $value, $option_name ) );
     
     $log_message = "Option Updated: {$option_name}";
     $log_details = "Option: {$option_name}\nOld Value: {$old_value_display}\nNew Value: {$new_value_display}";
@@ -1663,6 +1663,17 @@ function snn_format_option_value( $value ) {
     }
 
     return snn_truncate_option_value( (string) $value );
+}
+
+/** Passwords, keys and tokens never go into a log. Works through arrays, going by the name of each value. */
+function snn_hide_secrets( $value, $name = '' ) {
+    if ( is_array( $value ) ) {
+        foreach ( $value as $key => $item ) {
+            $value[ $key ] = snn_hide_secrets( $item, (string) $key );
+        }
+        return $value;
+    }
+    return is_string( $value ) && '' !== $value && preg_match( '/passw|_pass$|^pass$|secret|token|api_?key|private_?key|license|licence|_key$/i', $name ) ? '[hidden]' : $value;
 }
 
 /**

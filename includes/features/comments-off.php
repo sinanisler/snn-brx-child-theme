@@ -64,3 +64,11 @@ add_action( 'init', function () {
 	}
 }, 100 );
 add_filter( 'dashboard_recent_comments_query_args', fn( $args ) => snn_comments_off() ? array( 'post_type' => 'snn_none' ) + $args : $args );
+
+/** The name of the first version, for snippets that remove it. The work is done by the filters above. */
+function snn_hide_comments_section() {
+	if ( snn_comments_off() ) {
+		echo '<style>#menu-comments { display: none !important; }</style>';
+	}
+}
+add_action( 'admin_head', 'snn_hide_comments_section' );

@@ -15,8 +15,17 @@ class SNN_Cookie_Consent {
 	public static function init() {
 		add_action( 'template_redirect', array( __CLASS__, 'buffer' ), 0 );
 		add_action( 'wp_head', array( __CLASS__, 'head' ), -100 );
-		add_action( 'wp_footer', array( __CLASS__, 'banner' ) );
-		add_action( 'wp_footer', array( __CLASS__, 'custom_css' ), 999 );
+		// The names and priorities of the first version, so that remove_action() in a snippet keeps working.
+		add_action( 'wp_footer', 'snn_output_cookie_banner' );
+		add_action( 'wp_head', 'snn_output_script_blocker', 2 );
+		add_action( 'wp_footer', 'snn_output_service_scripts', 99 );
+		add_action( 'wp_footer', 'snn_output_banner_js', 100 );
+		add_action( 'wp_footer', 'snn_output_custom_css', 999 );
+	}
+
+	/** Whether a snippet has taken out one of the old actions: 'script_blocker' (wp_head), 'service_scripts', 'banner_js'. */
+	private static function removed( $part ) {
+		return false === has_action( 'script_blocker' === $part ? 'wp_head' : 'wp_footer', 'snn_output_' . $part );
 	}
 
 	/** The kinds of services, in the order of the banner. */
@@ -54,7 +63,7 @@ class SNN_Cookie_Consent {
 		$items   = array();
 		$silent  = self::silent();
 		foreach ( (array) ( $options['snn_cookie_settings_services'] ?? array() ) as $row ) {
-			if ( $silent || ! is_array( $row ) || '' === trim( $row['script'] ?? '' ) ) {
+			if ( $silent || self::removed( 'service_scripts' ) || ! is_array( $row ) || '' === trim( $row['script'] ?? '' ) ) {
 				continue;
 			}
 			$kind    = self::kind( $row );
@@ -62,7 +71,7 @@ class SNN_Cookie_Consent {
 		}
 		foreach ( (array) ( $options['snn_cookie_settings_blocked_scripts'] ?? array() ) as $row ) {
 			$row = is_array( $row ) ? $row : array( 'url' => $row ); // The first version kept only the address.
-			if ( empty( $row['url'] ) || 'necessary' === self::kind( $row ) ) {
+			if ( empty( $row['url'] ) || self::removed( 'script_blocker' ) || 'necessary' === self::kind( $row ) ) {
 				continue;
 			}
 			$kind    = self::kind( $row );
@@ -104,7 +113,7 @@ class SNN_Cookie_Consent {
 		}
 		$listed = array_values( array_filter( self::items(), fn( $i ) => ! empty( $i['url'] ) ) );
 		if ( $listed ) {
-			ob_start( fn( $html ) => self::switch_off( $html, $listed ) );
+			ob_start( fn( $html ) => self::removed( 'script_blocker' ) || self::removed( 'banner_js' ) ? $html : self::switch_off( $html, $listed ) );
 		}
 	}
 
@@ -180,7 +189,7 @@ class SNN_Cookie_Consent {
 	/* In the head: the settings and consent.js, before any other script */
 
 	public static function head() {
-		if ( ! snn_is_cookie_banner_enabled() || self::builder() ) {
+		if ( self::removed( 'banner_js' ) || ! snn_is_cookie_banner_enabled() || self::builder() ) {
 			return;
 		}
 		$options = (array) get_option( SNN_OPTIONS );
@@ -330,5 +339,16 @@ class SNN_Cookie_Consent {
 		}
 	}
 }
+
+/* The functions of the first version. Two still print something, the others only stand for a part that can be removed. */
+function snn_output_cookie_banner() {
+	SNN_Cookie_Consent::banner();
+}
+function snn_output_custom_css() {
+	SNN_Cookie_Consent::custom_css();
+}
+function snn_output_script_blocker() {}
+function snn_output_service_scripts() {}
+function snn_output_banner_js() {}
 
 SNN_Cookie_Consent::init();

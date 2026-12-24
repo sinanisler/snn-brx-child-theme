@@ -1,5 +1,6 @@
 <?php 
 
+global $targets; // WP-CLI loads themes inside a function
 $targets = [ 'section', 'container', 'block', 'div' , 'heading' , 'text-basic' , 'text' ];
 
 

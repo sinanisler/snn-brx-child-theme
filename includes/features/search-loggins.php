@@ -62,6 +62,20 @@ function snn_register_search_logs_taxonomies() {
 }
 add_action('init', 'snn_register_search_logs_taxonomies');
 
+/**
+ * Keep only the number of logs that is set. The number was never used before, so older websites may have many more
+ * entries: nothing is deleted there until somebody saves this screen again.
+ */
+function snn_trim_search_logs() {
+    if (get_option('snn_search_log_trim') !== '1') {
+        return;
+    }
+    $ids = get_posts(array('post_type' => 'snn_search_logs', 'post_status' => 'any', 'fields' => 'ids', 'orderby' => 'ID', 'order' => 'DESC', 'posts_per_page' => 200, 'offset' => max(1, (int) get_option('snn_search_log_size_limit', 100)), 'suppress_filters' => true));
+    foreach ($ids as $id) {
+        wp_delete_post($id, true);
+    }
+}
+
 // Log search queries
 function snn_log_search_query($query) {
     if (!empty($query) && get_option('snn_search_logging_enabled') === '1') {
@@ -96,16 +110,19 @@ function snn_log_search_query($query) {
 
         if ($post_id) {
             // Assign IP and User Agent
-            $ip_address = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'Unknown IP';
             $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : 'Unknown User Agent';
 
-            wp_set_object_terms($post_id, $ip_address, 'snn_ip_address', false);
+            if (snn_ip_for_logs() !== '') {
+                wp_set_object_terms($post_id, snn_ip_for_logs(), 'snn_ip_address', false);
+            }
             wp_set_object_terms($post_id, $user_agent, 'snn_user_agent', false);
 
             // Also assign the search_count term to this log so the built-in taxonomy 'count' can auto-increment properly
             if ($term && !is_wp_error($term)) {
                 wp_set_object_terms($post_id, (int) $term->term_id, 'snn_search_count', true);
             }
+
+            snn_trim_search_logs();
         }
     }
 }
@@ -127,6 +144,7 @@ function snn_render_search_logs_page() {
         // Update maximum log size limit
         if (isset($_POST['snn_search_log_size_limit'])) {
             update_option('snn_search_log_size_limit', intval($_POST['snn_search_log_size_limit']));
+            update_option('snn_search_log_trim', '1');
         }
     }
 
@@ -241,9 +259,11 @@ function snn_render_search_logs_page() {
                                         <td><?php echo esc_html($log->post_title); ?></td>
                                         <td><?php echo esc_html(get_the_date('', $log->ID)); ?></td>
                                         <td>
+                                        <?php if ('N/A' === $ip_value) : ?>&mdash;<?php else : ?>
                                         <a href="https://radar.cloudflare.com/ip/<?php echo esc_html($ip_value); ?>" target="_blank">
                                             <?php echo esc_html($ip_value); ?>
                                         </a>
+                                        <?php endif; ?>
                                         </td>
                                         <td><?php echo esc_html($ua_value); ?></td>
                                     </tr>

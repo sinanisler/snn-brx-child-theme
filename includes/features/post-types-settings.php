@@ -837,3 +837,7 @@ function snn_register_custom_post_types() {
         }
     }
 }
+
+// A new or changed address answered "not found" until the permalinks were saved by hand.
+add_action( 'update_option_snn_custom_post_types', 'snn_flush_permalinks_later' );
+add_action( 'add_option_snn_custom_post_types', 'snn_flush_permalinks_later' );

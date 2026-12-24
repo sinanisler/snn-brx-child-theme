@@ -427,4 +427,7 @@ function snn_register_custom_taxonomies() {
         register_taxonomy( $taxonomy['slug'], $post_types, $args );
     }
 }
-?>
+
+// A new or changed address answered "not found" until the permalinks were saved by hand.
+add_action( 'update_option_snn_taxonomies', 'snn_flush_permalinks_later' );
+add_action( 'add_option_snn_taxonomies', 'snn_flush_permalinks_later' );

@@ -162,6 +162,7 @@ require_once SNN_PATH . 'includes/dynamic-data-tags/parent-post-count.php';
 
 
 
+require_once SNN_PATH . 'includes/features/query-custom-args-guard.php';
 require_once SNN_PATH . 'includes/query/snn-repeaters-and-queries.php';
 require_once SNN_PATH . 'includes/query/snn-double-repeaters-and-queries.php';
 

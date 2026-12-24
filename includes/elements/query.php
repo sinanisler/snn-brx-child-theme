@@ -1006,7 +1006,7 @@ class SNN_Query_Nestable extends Element {
                     // Merge custom args with existing args (custom args override)
                     $args = array_merge( $args, $custom_args );
                 }
-            } catch ( \Exception $e ) {
+            } catch ( \Throwable $e ) {
                 // Silent fail - don't break the query if custom args are invalid
                 // In debug mode, this will be visible in the query args output
             }

@@ -21,6 +21,26 @@ function snn_turnstile_is_configured() {
     return ! empty( $options['turnstile_site_key'] ) && ! empty( $options['turnstile_secret_key'] );
 }
 
+/** The two keys as one fingerprint: other keys have to prove themselves again. */
+function snn_turnstile_pair() {
+    $options = get_option( 'snn_security_options', array() );
+    return md5( ( $options['turnstile_site_key'] ?? '' ) . '|' . ( $options['turnstile_secret_key'] ?? '' ) );
+}
+
+/** Whether these keys have worked at least once. Until then nobody is refused. */
+function snn_turnstile_is_proven() {
+    return snn_turnstile_is_configured() && get_option( 'snn_turnstile_ok' ) === snn_turnstile_pair();
+}
+
+/** Whether Cloudflare could not be asked in this request (network error, or it refused the secret key). */
+function snn_turnstile_unreachable( $set = null ) {
+    static $unreachable = false;
+    if ( null !== $set ) {
+        $unreachable = (bool) $set;
+    }
+    return $unreachable;
+}
+
 /**
  * Render the Cloudflare Turnstile widget on a form.
  */
@@ -132,6 +152,7 @@ function snn_validate_turnstile_token( $token ) {
 
     if ( is_wp_error( $response ) ) {
         error_log( 'Turnstile validation error: ' . $response->get_error_message() );
+        snn_turnstile_unreachable( true );
         return false;
     }
 
@@ -140,6 +161,9 @@ function snn_validate_turnstile_token( $token ) {
     if ( empty( $body['success'] ) ) {
         $error_codes = isset( $body['error-codes'] ) ? implode( ', ', $body['error-codes'] ) : 'unknown';
         error_log( 'Turnstile validation failed: ' . $error_codes );
+        if ( ! is_array( $body ) || array_intersect( (array) ( $body['error-codes'] ?? array() ), array( 'missing-input-secret', 'invalid-input-secret', 'internal-error' ) ) ) {
+            snn_turnstile_unreachable( true );
+        }
         return false;
     }
 
@@ -167,11 +191,24 @@ function snn_check_turnstile() {
         return true;
     }
 
-    $token = $_POST['cf-turnstile-response'] ?? '';
-
-    if ( empty( $token ) ) {
-        return false;
+    if ( defined( 'SNN_DISABLE_CAPTCHA' ) && SNN_DISABLE_CAPTCHA ) {
+        return true;
     }
 
-    return snn_validate_turnstile_token( $token );
+    // One token counts once at Cloudflare, but several hooks may ask in one request.
+    static $results = array();
+    $token = isset( $_POST['cf-turnstile-response'] ) ? (string) $_POST['cf-turnstile-response'] : '';
+    if ( ! isset( $results[ $token ] ) ) {
+        $results[ $token ] = '' !== $token && snn_validate_turnstile_token( $token );
+    }
+    if ( $results[ $token ] ) {
+        if ( ! snn_turnstile_is_proven() ) {
+            update_option( 'snn_turnstile_ok', snn_turnstile_pair(), true );
+        }
+        return true;
+    }
+
+    // Nobody is locked out by wrong keys or by a Cloudflare outage: Turnstile refuses only
+    // after these two keys have worked once on this website.
+    return ! snn_turnstile_is_proven() || snn_turnstile_unreachable();
 }

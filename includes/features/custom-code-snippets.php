@@ -4364,7 +4364,14 @@ function snn_snippets_render_list() {
                         </tr>
                     <?php endforeach; ?>
 
-                    <tr class="snn-legacy-group"><td colspan="7"><?php esc_html_e( 'Legacy snippets', 'snn' ); ?></td></tr>
+                    <?php
+                    // Closed when all four are empty and healthy, open as soon as one holds code.
+                    $legacy_open = false;
+                    foreach ( snn_snippet_slugs() as $slug ) {
+                        $legacy_open = $legacy_open || '' !== trim( snn_get_code_snippet_content( $slug ) ) || snn_snippet_get_error( $slug );
+                    }
+                    ?>
+                    <tr class="snn-legacy-group"><td colspan="7"><button type="button" class="button-link" aria-expanded="<?php echo $legacy_open ? 'true' : 'false'; ?>" onclick="var o=this.getAttribute('aria-expanded')!=='true';this.setAttribute('aria-expanded',o);document.querySelectorAll('.snn-legacy-row').forEach(function(r){r.hidden=!o})"><?php esc_html_e( 'Legacy snippets', 'snn' ); ?> <span aria-hidden="true">&#9662;</span></button></td></tr>
                     <?php
                     $legacy_places = array(
                         'frontend'  => $places['site_head'],
@@ -4378,7 +4385,7 @@ function snn_snippets_render_list() {
                         $draft   = snn_snippet_get_draft( $post_id );
                         $title   = snn_snippet_title( $slug );
                         ?>
-                        <tr class="snn-legacy-row">
+                        <tr class="snn-legacy-row"<?php echo $legacy_open ? '' : ' hidden'; ?>>
                             <th scope="row" class="check-column"></th>
                             <td class="column-primary">
                                 <strong><a class="row-title" href="<?php echo esc_url( snn_snippet_edit_url( $slug ) ); ?>"><?php echo esc_html( $title ); ?></a></strong>

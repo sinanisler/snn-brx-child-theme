@@ -3,6 +3,26 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
+/** A signed copy of the right answer. The browser cannot make one up, unlike the captcha_solution field. */
+function snn_math_captcha_token( $sum, $time = 0 ) {
+    $time = $time ? (int) $time : time();
+    return $time . '.' . hash_hmac( 'sha256', 'snn-captcha|' . (int) $sum . '|' . $time, wp_salt( 'nonce' ) );
+}
+
+/**
+ * Whether the answer belongs to a question this website asked in the last 7 days (long, because of page caches).
+ * Pages cached before the update have no token: they are accepted for 3 days after the first new form was shown.
+ */
+function snn_math_captcha_answer_ok( $answer ) {
+    $token = isset( $_POST['snn_captcha_token'] ) ? (string) wp_unslash( $_POST['snn_captcha_token'] ) : '';
+    if ( '' === $token ) {
+        $since = (int) get_option( 'snn_captcha_token_since' );
+        return ( ! $since || time() - $since < 3 * DAY_IN_SECONDS ) && isset( $_POST['captcha_solution'] ) && (int) $answer === (int) $_POST['captcha_solution'];
+    }
+    $time = (int) strtok( $token, '.' ); // Not (int) $token: "1782.12e5" would be read as a number with an exponent.
+    return $time <= time() + 60 && time() - $time < 7 * DAY_IN_SECONDS && hash_equals( snn_math_captcha_token( (int) $answer, $time ), $token );
+}
+
 function snn_add_math_captcha() {
     $options      = get_option( 'snn_security_options' );
     $captcha_type = $options['captcha_type'] ?? 'none';
@@ -15,6 +35,10 @@ function snn_add_math_captcha() {
 
     if ( $captcha_type !== 'math' ) {
         return;
+    }
+
+    if ( ! get_option( 'snn_captcha_token_since' ) ) {
+        update_option( 'snn_captcha_token_since', time(), true );
     }
 
     $number1 = rand( 1, 9 );
@@ -45,6 +69,7 @@ function snn_add_math_captcha() {
             <div class="snn-captcha-success" id="captchaSuccess_<?php echo esc_attr( $unique ); ?>">&#10003; <?php _e('Verified!', 'snn'); ?></div>
 
             <input type="hidden" name="captcha_solution" id="captcha_solution_<?php echo esc_attr( $unique ); ?>" value="">
+            <input type="hidden" name="snn_captcha_token" value="<?php echo esc_attr( snn_math_captcha_token( $sum ) ); ?>">
             <input type="hidden" name="js_enabled" value="no" id="js_enabled_<?php echo esc_attr( $unique ); ?>">
         </div>
 
@@ -157,6 +182,17 @@ add_action( 'woocommerce_login_form', 'snn_add_math_captcha' );
 add_action( 'woocommerce_register_form', 'snn_add_math_captcha' );
 add_action( 'woocommerce_lostpassword_form', 'snn_add_math_captcha' );
 
+/** Forms made with wp_login_form() had no captcha, so a login from there was refused. */
+add_filter( 'login_form_middle', function ( $html ) {
+    ob_start();
+    snn_add_math_captcha();
+    return $html . ob_get_clean();
+} );
+
+function snn_captcha_error_text( $captcha_type ) {
+    return 'turnstile' === $captcha_type ? esc_html__( 'Verification failed. Please reload the page and try again.', 'snn' ) : esc_html__( 'Verification failed. Please solve the math equation.', 'snn' );
+}
+
 function snn_check_captcha() {
     $options      = get_option( 'snn_security_options' );
     $captcha_type = $options['captcha_type'] ?? 'none';
@@ -176,25 +212,21 @@ function snn_check_captcha() {
         return false;
     }
 
-    if ( ! isset( $_POST['math_captcha'], $_POST['captcha_solution'] ) ) {
+    if ( ! isset( $_POST['math_captcha'] ) ) {
         return false;
     }
 
-    $user_captcha_response = trim( $_POST['math_captcha'] );
-    $correct_answer        = trim( $_POST['captcha_solution'] );
+    $user_captcha_response = trim( (string) $_POST['math_captcha'] );
 
-    if ( empty( $user_captcha_response ) || (int) $user_captcha_response !== (int) $correct_answer ) {
-        return false;
-    }
-
-    return true;
+    return '' !== $user_captcha_response && snn_math_captcha_answer_ok( $user_captcha_response );
 }
 
 function snn_validate_math_captcha( $result, $username, $password ) {
     $options     = get_option( 'snn_security_options' );
     $captcha_type = $options['captcha_type'] ?? 'none';
 
-    if ( $captcha_type === 'math' ) {
+    // XML-RPC (mobile app, Jetpack) shows no form, so Turnstile has nothing to check there.
+    if ( $captcha_type === 'math' || ( $captcha_type === 'turnstile' && '' !== (string) $username && ! ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) ) ) {
         // Only validate captcha during actual form submissions (POST requests)
         if ( $_SERVER['REQUEST_METHOD'] === 'POST' ) {
             $current_action = isset( $_REQUEST['action'] ) ? $_REQUEST['action'] : '';
@@ -203,7 +235,7 @@ function snn_validate_math_captcha( $result, $username, $password ) {
                 if ( ! snn_check_captcha() ) {
                     $result = new WP_Error(
                         'captcha_error',
-                        '<strong>' . esc_html__( 'ERROR', 'snn' ) . '</strong>: ' . esc_html__( 'Verification failed. Please solve the math equation.', 'snn' )
+                        '<strong>' . esc_html__( 'ERROR', 'snn' ) . '</strong>: ' . snn_captcha_error_text( $captcha_type )
                     );
                 }
             }
@@ -217,11 +249,11 @@ function snn_validate_registration_captcha( $errors, $sanitized_user_login, $use
     $options     = get_option( 'snn_security_options' );
     $captcha_type = $options['captcha_type'] ?? 'none';
 
-    if ( $captcha_type === 'math' ) {
+    if ( $captcha_type === 'math' || $captcha_type === 'turnstile' ) {
         if ( ! snn_check_captcha() ) {
             $errors->add(
                 'captcha_error',
-                '<strong>' . esc_html__( 'ERROR', 'snn' ) . '</strong>: ' . esc_html__( 'Verification failed. Please solve the math equation.', 'snn' )
+                '<strong>' . esc_html__( 'ERROR', 'snn' ) . '</strong>: ' . snn_captcha_error_text( $captcha_type )
             );
         }
     }
@@ -233,11 +265,11 @@ function snn_validate_lostpassword_captcha( $errors, $user_login ) {
     $options     = get_option( 'snn_security_options' );
     $captcha_type = $options['captcha_type'] ?? 'none';
 
-    if ( $captcha_type === 'math' ) {
+    if ( $captcha_type === 'math' || $captcha_type === 'turnstile' ) {
         if ( ! snn_check_captcha() ) {
             $errors->add(
                 'captcha_error',
-                '<strong>' . esc_html__( 'ERROR', 'snn' ) . '</strong>: ' . esc_html__( 'Verification failed. Please solve the math equation.', 'snn' )
+                '<strong>' . esc_html__( 'ERROR', 'snn' ) . '</strong>: ' . snn_captcha_error_text( $captcha_type )
             );
         }
     }
@@ -261,9 +293,10 @@ function snn_validate_comment_captcha( $commentdata ) {
 
     $captcha_type = $options['captcha_type'] ?? 'none';
 
-    if ( $captcha_type === 'math' && ! is_user_logged_in() ) {
+    $is_ping = in_array( $commentdata['comment_type'] ?? '', array( 'pingback', 'trackback' ), true );
+    if ( ( $captcha_type === 'math' || ( $captcha_type === 'turnstile' && ! $is_ping ) ) && ! is_user_logged_in() ) {
         if ( ! snn_check_captcha() ) {
-            wp_die('<strong>' . esc_html__( 'ERROR', 'snn' ) . '</strong>: ' . esc_html__( 'Verification failed. Please solve the math equation.', 'snn' ));
+            wp_die('<strong>' . esc_html__( 'ERROR', 'snn' ) . '</strong>: ' . snn_captcha_error_text( $captcha_type ));
         }
     }
     return $commentdata;

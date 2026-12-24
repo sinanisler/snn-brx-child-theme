@@ -859,7 +859,7 @@ function snn_log_redirect($redirect_from, $redirect_to) {
         update_post_meta($log_id, 'redirect_from', $redirect_from);
         update_post_meta($log_id, 'redirect_to', $redirect_to);
         update_post_meta($log_id, 'created_date', current_time('mysql'));
-        update_post_meta($log_id, 'ip_address', snn_get_client_ip());
+        update_post_meta($log_id, 'ip_address', apply_filters('snn_log_ip_addresses', false) ? snn_get_client_ip() : '');
         $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
         update_post_meta($log_id, 'user_agent', $user_agent);
         $referral = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '';

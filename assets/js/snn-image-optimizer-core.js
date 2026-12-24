@@ -12,7 +12,16 @@
   // Canvas would rasterize SVGs and flatten animated GIFs, so those pass through untouched.
   var CONVERTIBLE = ['image/jpeg', 'image/jpg', 'image/pjpeg', 'image/png', 'image/webp', 'image/bmp', 'image/avif'];
 
-  var DEFAULTS = { format: 'image/jpeg', quality: 85, width: '' };
+  // WebP unless this browser cannot write it (Safari). A format somebody chose before stays as it is.
+  function writesWebp() {
+    try {
+      return document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  var DEFAULTS = { format: writesWebp() ? 'image/webp' : 'image/jpeg', quality: 85, width: '' };
 
   function loadSettings() {
     var settings = { format: DEFAULTS.format, quality: DEFAULTS.quality, width: DEFAULTS.width };

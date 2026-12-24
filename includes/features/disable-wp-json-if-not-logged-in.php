@@ -252,12 +252,13 @@ add_filter('rest_authentication_errors', function($result) {
     $current_route = $GLOBALS['wp']->query_vars['rest_route'] ?? '';
     
     // Normalize route (remove leading slash if present)
-    $current_route = '/' . ltrim($current_route, '/');
+    $current_route = '/' . trim((string) $current_route, '/');
     
     // Check if current route is in disabled list
     foreach ($disabled_endpoints as $disabled_route) {
         // Exact match or pattern match (for routes with regex)
-        if ($current_route === $disabled_route || preg_match('#^' . $disabled_route . '$#', $current_route)) {
+        // WordPress ignores upper and lower case and a slash at the end, so this has to do the same.
+        if (strcasecmp($current_route, $disabled_route) === 0 || preg_match('@^' . $disabled_route . '$@i', $current_route)) {
             return new WP_Error(
                 'rest_forbidden_endpoint',
                 __('This endpoint is not available for non-logged-in users.', 'snn'),
@@ -268,4 +269,24 @@ add_filter('rest_authentication_errors', function($result) {
     
     return $result;
 }, 10);
-?>
+
+/**
+ * With the user list blocked, "?_embed" on posts still handed out the author. Only the answer sent to
+ * guests is changed; requests that plugins make inside PHP stay as they are.
+ */
+add_filter('rest_pre_echo_response', function($result) {
+    $options = get_option('snn_security_options', []);
+    if (is_user_logged_in() || !is_array($result) || !in_array('/wp/v2/users', (array) ($options['disabled_rest_endpoints'] ?? []), true)) {
+        return $result;
+    }
+    if (isset($result['_embedded'])) {
+        unset($result['_embedded']['author']);
+        return $result;
+    }
+    foreach ($result as $key => $item) {
+        if (is_array($item) && isset($item['_embedded']['author'])) {
+            unset($result[$key]['_embedded']['author']);
+        }
+    }
+    return $result;
+});

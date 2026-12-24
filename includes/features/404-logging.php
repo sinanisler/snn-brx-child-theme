@@ -219,8 +219,9 @@ function snn_log_404_error() {
             update_post_meta($post_id, 'url', $_SERVER['REQUEST_URI']);
             update_post_meta($post_id, 'date_time', date('Y-m-d H:i:s'));
             update_post_meta($post_id, 'referrer', isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : 'n/a');
-            // Check if REMOTE_ADDR is set before using it
-            update_post_meta($post_id, 'ip_address', isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'n/a');
+            if (snn_ip_for_logs() !== '') {
+                update_post_meta($post_id, 'ip_address', snn_ip_for_logs());
+            }
             // Check if HTTP_USER_AGENT is set before using it
             update_post_meta($post_id, 'user_agent', isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : 'n/a');
             update_post_meta($post_id, 'http_accept', isset($_SERVER['HTTP_ACCEPT']) ? $_SERVER['HTTP_ACCEPT'] : 'n/a');
@@ -231,6 +232,23 @@ function snn_log_404_error() {
     }
 }
 add_action('template_redirect', 'snn_log_404_error');
+
+/** One line per address with the number of visits, most visited first. */
+function snn_render_404_logs_grouped() {
+    global $wpdb;
+    $rows = $wpdb->get_results("SELECT m.meta_value AS url, COUNT(*) AS hits, MAX(p.post_date) AS last_hit FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'url' WHERE p.post_type = 'snn_404_logs' GROUP BY m.meta_value ORDER BY hits DESC, last_hit DESC LIMIT 500");
+    ?>
+    <table class="wp-list-table widefat fixed striped">
+        <thead><tr><th style="width:90px"><?php esc_html_e('Visits', 'snn'); ?></th><th><?php esc_html_e('URL', 'snn'); ?></th><th style="width:200px"><?php esc_html_e('Last visit', 'snn'); ?></th></tr></thead>
+        <tbody>
+            <?php foreach ($rows as $row) : ?>
+                <tr><td><?php echo esc_html(number_format_i18n($row->hits)); ?></td><td><?php echo esc_html($row->url); ?></td><td><?php echo esc_html($row->last_hit); ?></td></tr>
+            <?php endforeach; ?>
+            <?php if (!$rows) : ?><tr><td colspan="3"><?php esc_html_e('No logs found.', 'snn'); ?></td></tr><?php endif; ?>
+        </tbody>
+    </table>
+    <?php
+}
 
 function snn_render_404_logs_page() {
     $logging_enabled        = get_option('snn_404_logging_enabled') === '1';
@@ -288,6 +306,12 @@ function snn_render_404_logs_page() {
             </div>
         </div>
         <?php if ($logging_enabled): ?>
+            <?php $grouped = isset($_GET['view']) && 'grouped' === $_GET['view']; $base = admin_url('admin.php?page=snn-404-logs'); ?>
+            <ul class="subsubsub" style="float:none;margin:0 0 8px;">
+                <li><a href="<?php echo esc_url($base); ?>"<?php echo $grouped ? '' : ' class="current" aria-current="page"'; ?>><?php esc_html_e('Every visit', 'snn'); ?></a> |</li>
+                <li><a href="<?php echo esc_url($base . '&view=grouped'); ?>"<?php echo $grouped ? ' class="current" aria-current="page"' : ''; ?>><?php esc_html_e('Grouped by URL', 'snn'); ?></a></li>
+            </ul>
+            <?php if ($grouped) { snn_render_404_logs_grouped(); echo '</div>'; return; } ?>
             <table class="wp-list-table widefat fixed striped">
                 <thead>
                     <tr>
@@ -325,9 +349,11 @@ function snn_render_404_logs_page() {
                             <td><?php echo esc_html($url); ?></td>
                             <td><?php echo esc_html($referrer); ?></td>
                             <td>
+                                <?php if ('n/a' === $ip) : ?>&mdash;<?php else : ?>
                                 <a href="<?php echo esc_url('https://radar.cloudflare.com/ip/' . $ip); ?>" target="_blank">
                                     <?php echo esc_html($ip); ?>
                                 </a>
+                                <?php endif; ?>
                             </td>
                             <td>
                                 <div><?php echo esc_html($ua); ?></div>

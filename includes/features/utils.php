@@ -318,3 +318,22 @@ add_action('init', function () {
 
     update_option('snn_logs_private_migrated', '1', true);
 }, 1);
+
+/**
+ * The visitor's IP address for the 404, search, redirect and activity logs: empty, because logs do not need it.
+ * Who needs it: add_filter( 'snn_log_ip_addresses', '__return_true' );
+ */
+function snn_ip_for_logs() {
+    return apply_filters( 'snn_log_ip_addresses', false ) && isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+}
+
+/** Renew the permalinks on the next request, when the changed types are registered. */
+function snn_flush_permalinks_later() {
+    update_option( 'snn_flush_permalinks', '1', true );
+}
+add_action( 'init', function () {
+    if ( get_option( 'snn_flush_permalinks' ) === '1' ) {
+        update_option( 'snn_flush_permalinks', '0', true );
+        flush_rewrite_rules( false );
+    }
+}, 999 );

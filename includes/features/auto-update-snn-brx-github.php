@@ -1,7 +1,13 @@
 <?php
 
 
-// Configuration
+// No updates from GitHub: define( 'SNN_DISABLE_AUTO_UPDATE', true ); in wp-config.php
+if ( defined( 'SNN_DISABLE_AUTO_UPDATE' ) && SNN_DISABLE_AUTO_UPDATE ) {
+    return;
+}
+
+// Configuration. WP-CLI loads themes inside a function, so these have to be made global.
+global $update_proxy_url, $theme_slug;
 $update_proxy_url = 'https://sinanisler.com/snn-brx-github/update.php';
 $theme_slug       = get_stylesheet();
 

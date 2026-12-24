@@ -212,6 +212,9 @@ function snn_turnstile_secret_key_callback() {
     ?>
     <div class="snn-turnstile-row">
         <input type="password" name="snn_security_options[turnstile_secret_key]" value="<?php echo esc_attr($secret_key); ?>" placeholder="1x0000000000000000000000000000000">
+        <?php if ( snn_turnstile_is_configured() ) : ?>
+            <p><strong><?php echo snn_turnstile_is_proven() ? esc_html__( 'Active: forms are refused without a valid answer.', 'snn' ) : esc_html__( 'Not active yet. Log in once with these keys. From then on, forms without a valid answer are refused.', 'snn' ); ?></strong></p>
+        <?php endif; ?>
         <p class="description"><?php esc_html_e( 'Your Turnstile secret key. Keep this private — it is used for server-side validation.', 'snn' ); ?></p>
     </div>
     <?php
