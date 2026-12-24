@@ -104,6 +104,7 @@ require_once SNN_PATH . 'includes/ai/mcp/mcp-loader.php';
 // Utils
 require_once SNN_PATH . 'includes/features/utils.php';
 require_once SNN_PATH . 'includes/features/auto-update-snn-brx-github.php';
+require_once SNN_PATH . 'includes/features/settings-transfer.php';
 
 
 
